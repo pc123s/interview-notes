@@ -159,15 +159,13 @@ retained_customers表
 
 
 
-1、**如果一个客户在同一个月里买了很多次，会怎么样？**
+## 1、**如果一个客户在同一个月里买了很多次，会怎么样？**
 
-if  a customer makes multiple purchases in one month ,they still count as an active customer for that month.
-
-why,for retention,we only care whether the customer was active in the month, not how many times they purchased.
+if  a customer makes multiple purchases in one month ,they still count as an active customer for that month.why,for retention,we only care whether the customer was active in the month, not how many times they purchased.
 
 
 
-2、**如果这张表有几百万条甚至更多交易数据，你会怎么优化这条 SQL？**
+## 2、**如果这张表有几百万条甚至更多交易数据，你会怎么优化这条 SQL？**
 
 优化方法 1：建立月活跃中间表
 
@@ -183,3 +181,309 @@ FROM transactions;
 减少数据量
 避免每次都重复 DATE_TRUNC + DISTINCT
 后续 JOIN 更快
+
+optimization method 1:build tmp table customer_monthly_activity to reduce query data,avoid repeat query
+
+date_trunc and distinct and has faster join for next query.
+
+优化方法2：建立索引
+
+在明细表上
+
+```sql
+CREATE INDEX idx_transactions_customer_date
+ON transactions (customer_id, transaction_date);
+```
+
+这个有助于：
+
+客户查交易
+
+按日期筛选
+
+做月级聚合更高效。
+
+在月活跃表上
+
+```sql
+CREATE INDEX idx_monthly_customer_month
+ON customer_monthly_activity (customer_id, txn_month);
+```
+
+optimization method 2:create index
+
+we can create index in idx_transaction_customer table and customer_month table.
+
+优化方法3：建立分区
+
+如果表非常大，最好按照日期分区，比如 `transaction_date`  月份去分。
+
+- 查 2024 年数据，只扫描 2024 年分区
+- 查最近 12 个月，只扫描最近 12 个分区
+
+optimation method 3:build partition by month and year if table is very large,for example we can only scan 2024 year's partition if we want search 2024 year's data, we can scan recent 12 month partition if we want to search recent 12 month data.
+
+优化方法4：限制查询时间
+
+比如查询时只看最近12个月的。
+
+```sql
+WHERE transaction_date >= CURRENT_DATE - INTERVAL '12 months'
+```
+
+optimation method 4: restrict query time range,for example ,only query data from most recent 12 months.
+
+## 3、 How is retention different from repeat purchase rate?
+
+留存率代表的是是否连续购买的客户，比如一个客户在1月买了，在2月也买了，代表这个客户有留存，重复购买率代表这个用户是否重复下单，比如一个客户总共下单2次，他就是重复客户。
+
+retention means whether customers come back and stay active across time periods,such as month over month.Repeat purchase rate means whether customers have more than one purchase,it doesn't require continuity in customer's purchasing  behavior.
+
+
+
+
+
+# **Q 2 Top Performing Products（9 min）**
+
+**Interviewer Question:**
+
+You have a sales table containing product_id, category, sale_date, and revenue.
+
+Write a SQL query to identify the top three products by total revenue within each category over the last six complete calendar months.
+
+**找出最近完整的 6 个日历月内，每个 category 按总收入（total revenue）排名前 3 的产品。**
+
+1. 先筛选时间范围
+
+不是“最近 180 天”，而是：**最近 6 个完整自然月**
+
+比如今天如果是 **2024-08-15**，那“最近完整的 6 个日历月”就是：
+
+- 2024-02
+- 2024-03
+- 2024-04
+- 2024-05
+- 2024-06
+- 2024-07
+
+**不包含 2024-08**，因为 8 月还没结束，不是完整月。
+
+2. 按产品汇总收入要按：category、product_id分组，然后算：
+
+SUM(revenue) = 这个产品在这 6 个月内的总收入
+
+3、每个 category 里找前 3 名
+不是全表前 3， 而是：
+
+每个 category 各自选 revenue 最高的 3 个 product
+
+这通常要用 窗口函数 ROW_NUMBER() / RANK() / DENSE_RANK() 来做。
+
+```
+with product_revenue AS (
+	select category,product_id, sum(avenue) as total_avenue 
+	from sales
+	where sales_date >= DATE_TRUNC('month',CURRENT_DATE)-INTERVAL '6 month'
+	AND sales_date<DATE_TRUNC('month',CURRENT_DATE)
+	GROUP BY category,product_id
+)
+```
+
+先选出每个商品的总收入
+
+假设原始表为：
+
+| product_id | category    | sale_date  | revenue |
+| ---------- | ----------- | ---------- | ------- |
+| P1         | Electronics | 2024-01-10 | 120     |
+| P1         | Electronics | 2024-02-05 | 200     |
+| P1         | Electronics | 2024-03-12 | 150     |
+| P2         | Electronics | 2024-02-20 | 300     |
+| P2         | Electronics | 2024-06-18 | 250     |
+| P3         | Electronics | 2024-04-02 | 400     |
+| P3         | Electronics | 2024-07-09 | 100     |
+| P4         | Electronics | 2024-05-01 | 350     |
+| P5         | Electronics | 2024-07-15 | 500     |
+| P6         | Electronics | 2024-08-03 | 600     |
+| P7         | Clothing    | 2024-02-11 | 80      |
+| P7         | Clothing    | 2024-05-21 | 120     |
+| P8         | Clothing    | 2024-03-08 | 200     |
+| P8         | Clothing    | 2024-06-30 | 150     |
+| P9         | Clothing    | 2024-04-14 | 300     |
+| P10        | Clothing    | 2024-07-07 | 250     |
+| P11        | Clothing    | 2024-01-25 | 500     |
+| P12        | Clothing    | 2024-08-01 | 100     |
+
+where以后1月和8月的就不见了
+
+被去掉 2024-08 的数据
+
+因为 8 月还不是完整月：
+
+| product_id | category    | sale_date  | revenue |
+| ---------- | ----------- | ---------- | ------- |
+| P6         | Electronics | 2024-08-03 | 600     |
+| P12        | Clothing    | 2024-08-01 | 100     |
+
+
+
+------
+
+WHERE 之后剩下的表，
+
+| product_id | category    | sale_date  | revenue |
+| ---------- | ----------- | ---------- | ------- |
+| P1         | Electronics | 2024-02-05 | 200     |
+| P1         | Electronics | 2024-03-12 | 150     |
+| P2         | Electronics | 2024-02-20 | 300     |
+| P2         | Electronics | 2024-06-18 | 250     |
+| P3         | Electronics | 2024-04-02 | 400     |
+| P3         | Electronics | 2024-07-09 | 100     |
+| P4         | Electronics | 2024-05-01 | 350     |
+| P5         | Electronics | 2024-07-15 | 500     |
+| P7         | Clothing    | 2024-02-11 | 80      |
+| P7         | Clothing    | 2024-05-21 | 120     |
+| P8         | Clothing    | 2024-03-08 | 200     |
+| P8         | Clothing    | 2024-06-30 | 150     |
+| P9         | Clothing    | 2024-04-14 | 300     |
+| P10        | Clothing    | 2024-07-07 | 250     |
+
+今天的日期为08-03，那么1月和8月被排除，得到的为中间2-7月的数据。再按照category+product_id进行分类
+
+| category    | product_id | total_revenue |
+| ----------- | ---------- | ------------- |
+| Electronics | P1         | 350           |
+| Electronics | P2         | 550           |
+| Electronics | P3         | 500           |
+| Electronics | P4         | 350           |
+| Electronics | P5         | 500           |
+| Clothing    | P7         | 200           |
+| Clothing    | P8         | 350           |
+| Clothing    | P9         | 300           |
+| Clothing    | P10        | 250           |
+
+```
+ranked_products As (
+	select category,product_id,total_revenue 
+	ROW_NUMBER over (
+		PARTITION BY category
+		ORDERED BY total_revenue desc
+	) AS rn
+	from product_revenue
+)
+```
+
+| category    | product_id | total_revenue | rn   |
+| ----------- | ---------- | ------------- | ---- |
+| Electronics | P2         | 550           | 1    |
+| Electronics | P3         | 500           | 2    |
+| Electronics | P5         | 500           | 3    |
+| Electronics | P1         | 350           | 4    |
+| Electronics | P4         | 350           | 5    |
+| Clothing    | P8         | 350           | 1    |
+| Clothing    | P9         | 300           | 2    |
+| Clothing    | P10        | 250           | 3    |
+| Clothing    | P7         | 200           | 4    |
+
+最后再查询一次
+
+```
+select category,product_id,total_revenue 
+from ranked_product
+where limit 3
+ORDER BY product_id,rn desc. 
+```
+
+
+
+## · What is the difference between RANK(), DENSE_RANK(), and ROW_NUMBER()?
+
+ROW_NUMBER(),ROW_NUMBER() 的特点是：不给并列相同名次，而是强行每一行一个唯一编号
+
+假设按 revenue 降序排名：
+
+| product | revenue |
+| ------- | ------- |
+| A       | 500     |
+| B       | 400     |
+| C       | 400     |
+| D       | 300     |
+
+如果用 `ROW_NUMBER()`，结果是：
+
+| product | revenue | row_number |
+| ------- | ------- | ---------- |
+| A       | 500     | 1          |
+| B       | 400     | 2          |
+| C       | 400     | 3          |
+| D       | 300     | 4          |
+
+可以看到：
+
+- B 和 C 的 revenue 一样
+- 但还是一个排第 2，一个排第 3
+
+RANK() 的特点是：
+
+并列的行给相同名次，但后面的名次会跳号。
+
+`DENSE_RANK()` 的特点是：
+
+**并列的行也给相同名次，但后面的名次不跳号。**
+
+还是同一个例子，结果为：
+
+| product | revenue | dense_rank |
+| ------- | ------- | ---------- |
+| A       | 500     | 1          |
+| B       | 400     | 2          |
+| C       | 400     | 2          |
+| D       | 300     | 3          |
+
+· How would you handle products with identical revenue?
+
+你如何处理产品拥有相同的收入的问题。
+
+如果产品希望有相同的排名，则使用rank和dense_rank,即收入一样，两者的排名并列，如果希望用到不同的排名，则需要使用row_number去做排序。
+
+if product have identical revenue,i will handle that based on business rule.if rule required same rank,i will use rank or dense_rank,it will offer same rank if product has same revenue,if question recommand return exactly three product ordered by revenue i will use row_number and order by prodcut_id
+
+# **Part 2. Data Science Deep Dive（30 min）**
+
+## A bank wants to predict whether a customer will default on a loan within the next 12 months.How would you design a machine learning solution from data preparation to model evaluation?
+
+**银行如何设计一个“预测客户未来12个月是否会贷款违约”的机器学习解决方案**。
+
+Prediction target
+
+This is a **binary classification** problem:
+
+- **1 = Default within 12 months**
+- **0 = No default within 12 months**
+
+Business use cases(业务应用场景)
+
+The predictions may be used for:
+
+- loan approval/rejection（贷款申请/拒绝贷款申请）
+- risk-based pricing（风险差异化定价）
+- credit limit assignment（授信额度分配）
+-   high-risk customers dectect（高风险用户识别）
+
+Key business questions
+
+- What exactly defined as “default”?
+  Examples: credict card 90+ days past due, charged off, legal collections(法律催收), bankruptcy（破产）.
+- At what time is prediction made?（在哪个节点预测）
+  Examples: at loan origination（贷款申请）, monthly portfolio review(月度资产审核), credit line increase request（额度提升申请）.
+
+first,we need to collect data,predict is a person whether loan default in next 12 month.
+
+**Observation date**:a time point such as january 1 2024
+
+**target window**:12 month period starting from january 1,2024
+
+**target**:customer whether default.
+
+
+
