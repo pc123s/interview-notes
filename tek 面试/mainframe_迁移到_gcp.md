@@ -454,7 +454,7 @@ if product have identical revenue,i will handle that based on business rule.if r
 
 **银行如何设计一个“预测客户未来12个月是否会贷款违约”的机器学习解决方案**。
 
-Prediction target
+#### Prediction target
 
 This is a **binary classification** problem:
 
@@ -470,7 +470,7 @@ The predictions may be used for:
 - credit limit assignment（授信额度分配）
 -   high-risk customers dectect（高风险用户识别）
 
-Key business questions
+#### Key business questions
 
 - What exactly defined as “default”?
   Examples: credict card 90+ days past due, charged off, legal collections(法律催收), bankruptcy（破产）.
@@ -485,5 +485,136 @@ first,we need to collect data,predict is a person whether loan default in next 1
 
 **target**:customer whether default.
 
+#### collect data
+
+in my perspective,first step is to collect relevant variaty about default.data can be divide into two part:internal banking data and external data 
+
+##### internal banking data:
+
+customer's age
+
+customer's  education level
+
+customer's basic infomation
+
+acccount balance
+
+repayment history
+
+default record
+
+usage of credit card
+
+customer saving
+
+whether having default in other bank or app
 
 
+
+##### external data:
+
+credit report 
+
+credit score in app for example alipay
+
+industory and regional economic data 
+
+
+
+#### build data:
+
+we can build train data when you had finished collected data,as a person whether default in next 12 month as predict ,we can give a label y,  all kinds of behavior data in recent 12 month such as data we collect internal bank data and external bank data.
+
+#### prepare progress:
+
+numeric progress
+
+we should transforer text and unstructured data into numeric data.for example usage of credit card can tranfer into frequency such as twice in a week,fifth in a month , some variables can be converted into binary(0/1) variables,such as  whether the customer is married,the others can be converted into discrete numerical variables,such as income level, income can be group into four level 1000-2000,2000-5000,5000-10000,over 10000,every level can codeed as 1,2,3,4.
+
+outlier data handing
+
+secode step is anomalous data handing,such as outlier data handing,missing value handing.
+
+for missing value handing,we can fill them using the mode 、median or mean value.some variables
+
+has skewed distribution,for example income ,loan amount and acount balance may have  extreme values.
+
+the method for handing these is quantile-based trunction and log -transformation.
+
+third step:feature standard
+
+to accelerate model training and eliminate scales differeneces among variables,we need to apply standardization to certain numeric variables. common methods include z-score standardization and min-max  normalization.
+
+
+
+#### choose model and train
+
+we have preprocess the all data,now we have two components , X and Y,x is all kinds of varieables that may affect whether customer defaults,such as income,age,education level.Y is label that a people default in next 12 months.
+
+we can use various models to fit the data,including machine learning models such as svm、logistic regression an trees-based model(random forest、xgboost). we can use deep learning models,such as transformer、textrnn for model fitting.
+
+before train,we should hand some problem:
+
+issue 1:imbalanced data.the  colleced data can be divided into two groups:defaults or not defaults.the amount of non-defaults is much large than defaults which is imbalanced.it can be solved using following methods:
+
+1、oversampling:repeat extract defaults samples to train data until default and non-default to  balance.
+
+2、weight loss：through increase penalty for  misclassifying the minority class-default cases so that the difference in class sizes is balanced.
+
+
+
+issue 2: dataset splitting.we need to divide the dataset into traing set、test set and a validation set ,for default prediction task,we should not split the data randomly,it is better split it by time.for example we can use data from 2020-2024 as training set,data from 2025 as test set,and data from 2026 as validation set.
+
+
+
+#### select evaluation metrics:
+
+we need chooes approriate evaluation metrics:
+
+(1)  loss,we should concentrate on loss decrease steadily when train model
+
+(2) precision、recall、confuss metrix 、auc，we can use these metrics  to evaluate the trained models and determine which model is best-performing model.
+
+
+
+
+
+question:
+
+### · How would you handle highly imbalanced default data?
+
+ for handing imbalanced default data:
+
+1、 to create data make data balance.such as oversampling or undersampling. oversampling:copy default sample to increase percent of default in train data. undersampling(reduce the sampling probability of non-default cases to balance the train data )
+
+2、don't only concentrate on precision,recall and f1 is important,recall can be represent how many sample be detected in real default group
+
+3、class weight:give more weight in minority sample make model have more attention on these sample when training
+
+4、create data such as smote.
+
+5、adjust threhold between default and non-default.don't use 0.5 to distinguish default or non-default 
+
+
+
+### · Why might Logistic Regression be preferred over XGBoost?
+
+1、logistic regression offers stronger interpretability than xgboost,each variable has a corresponding coefficient, a positive and higher coefficient means has positive and stronger influence to default.such as positive coefficient in income means higher income lower probability of default.
+
+2、logistic regression has fewer parameters and  trains faster.
+
+3、we focus more on probability of default and  logsitic regression is inherenetly a probabilistic model.so it naturally provides an estimate of probability of default.
+
+4、it is also easier to control the direction of the variables an bussiness logic ,for example. the higher a person's income ,the lower their probability of default.the relationship can be directly reflected through the coefficients and results.
+
+in conlusion,if logistic regreesion has excellent performance in data ,we prefer to choose it ,if data is too big or model fails  to converage we may choose xgboost.
+
+
+
+#### How would you explain model predictions to business stakeholders?  
+
+1、first model predict,if the model outputs a probability of 0.8.it means that based on person's past behavior there is an 80% chance that they may default.or you can explain to business stakeholder,based on threhold between default or non-default ,this customer may be claasified as a high-risk customer.
+
+2、coefficient of variable,if coeffiecient is  positve means  higger value is associated with higher probability of default. if coefficient if negative means that a higher value is associated with lower probability 
+
+3、choose variables with the largest coefficients ,such income number of defaults at other banks,if customer be classify as default we can explain they may have lower income or a higher number of defaults at other banks 
