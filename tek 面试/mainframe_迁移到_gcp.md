@@ -611,10 +611,63 @@ in conlusion,if logistic regreesion has excellent performance in data ,we prefer
 
 
 
-#### How would you explain model predictions to business stakeholders?  
+#### How would you explain model predictions to business stakeholders?  （你怎么向你的商业客户解释模型的预测）
 
 1、first model predict,if the model outputs a probability of 0.8.it means that based on person's past behavior there is an 80% chance that they may default.or you can explain to business stakeholder,based on threhold between default or non-default ,this customer may be claasified as a high-risk customer.
 
 2、coefficient of variable,if coeffiecient is  positve means  higger value is associated with higher probability of default. if coefficient if negative means that a higher value is associated with lower probability 
 
 3、choose variables with the largest coefficients ,such income number of defaults at other banks,if customer be classify as default we can explain they may have lower income or a higher number of defaults at other banks 
+
+
+
+
+
+
+
+## Your machine learning model achieves 98% accuracy on training data but only 75% accuracy on test data.What might be causing this difference, and how would you address it?（你的机器学习在训练集有95%的正确率，但是在测试集上只有75%，什么造成了这个的区别，你将如何解决它）
+
+​           this phenomenon is called overfit in accademy,overfitting means that model learning the trainning data too well,whic greatly reduces it's generalizability and leads to poor performance on test set.
+
+there are several reasons for this:
+
+1、model is too complicated ,such as too many parameters ,too deep in tree model,too many network layers
+
+2、there is too little training data
+
+3、train data may have noisy or contain mislabeled samples
+
+haw to solve these problem:
+
+1、simply model,reduce the network laryer or prune the tree model.
+
+2、use l1 or l2 regularization
+
+3、use dropout
+
+4、 collected more trian data or use data augmentation
+
+5、use early stoping during training
+
+
+
+## · How do L1 and L2 regularization differ?
+
+ L1 regularization is adds absolute values of the model parameters after the loss function,helping prevent overfitting.
+
+L2 regularization is add  sum if squared values of model parameters to loss function.
+
+L1 regularization tends to produce sparse solution,driving some  parameters to exactly zero,L2 tends to shrink the coeffience of parameters.
+
+so L1 fit to feature chooes,delete some feature not important,L2 fit to prevent some coeffienct is too large.
+
+in conclusion: l2 regularization shrinks the parameters overall but not drive them to zero,whic helps improve model stability,L1 regularization drive some parameters to zero which is suitable for feature selection.
+
+
+
+- **L1 正则化：让一部分参数直接变成 0，适合特征选择**
+- **L2 正则化：让参数整体变小但通常不为 0，适合提升模型稳定性**
+
+
+
+## · Would adding more data always improve performance?
