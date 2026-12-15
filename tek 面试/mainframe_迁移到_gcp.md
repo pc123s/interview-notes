@@ -710,7 +710,7 @@ in conclusion: l2 regularization shrinks the parameters overall but not drive th
 
 
 
-### How do you distinguish overfitting from underfitting? (如何区分过拟合和欠拟合)
+## How do you distinguish overfitting from underfitting? (如何区分过拟合和欠拟合)
 
 overfitting means model have excellent performance in train data but have bad performance in test-set or val-set,it means model is too complicated or model learns  not only the underlying patterns but also the noise,which leads to poor generalization
 
@@ -734,9 +734,71 @@ the reaseon of leading to underfitting  are as follow:
 
 
 
-### How does regularization help?
+## How does regularization help?
 
 yes,ragularization can helps model strike a balance between overfitting and generalization, allow it learn the training data well and improveing it's ablity ot generalize. 
 
 regularization can be divided into L1 and L2 regularization,their underlying logic is same,prevent parameters from growing too fast ,L1 adds absolute value in parameters and L2 is add sum of their square.l
+
+
+
+## Why is feature scaling important in machine learning?（为什么特征缩放在机器学习中很重要）
+
+ the reasons about feature scaling important in machine learning  are as follow:
+
+1、remove the effect of different dimensions effect,different variable diverse is different,for example income diversion from 1000-billion,but age diverse from 0-100.
+
+2、speed up model convergence for algorithms especially for algorithm rely on gradient descent.such as logisc regression、svm 、neural network models.
+
+3、standard dimensions make regularization have better performance;
+
+
+
+## What is the difference between standardization and normalization?  (标准化和归一化有什么区别)
+
+
+
+stardardization transforms the data into a distribution with a mean zero and std 1.the common methon is z-standardization.
+
+normalization is transform the data into a same distribution,such as 0-1,the common method is min-max normalization
+
+
+
+## Which machine learning algorithms are sensitive to feature scaling?
+
+the ML sensitive to feature scaling include following :
+
+1、rely on distance:such knn,k-means,dbscan
+
+2、rely on gradient descent.such logic regression、neutral network
+
+3、need to regularization
+
+
+
+
+
+## Do tree-based models require feature scaling?
+
+in general,tree-based models don't need to feature scaling,tree-based models split the data based on feature threholds such as whether age is greater than 30,or income is higher than 5000,they only care whether threhold in feature can seperate the data,rather than whether the features are on the same scale.
+
+
+
+## What is cross-validation, and why is it important?
+
+
+
+**Cross-Validation** is a method to evaluate generalizabilty of model,it will divide data into many folds and takes turns using one of them as the vaildation set.
+
+1) evaluation is more stead and reliable.divide fold only once has random,but using different fold can elimate the random.
+
+2) it help us better evaluate the model's generalizability,since data is split into n folds,if model performs well on each fold,it means model's generalizability is good
+
+3) it fit to small train data
+
+4) cross-validation more suitable for hyperparameters tuning.
+
+
+
+ 
 
