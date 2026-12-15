@@ -671,3 +671,72 @@ in conclusion: l2 regularization shrinks the parameters overall but not drive th
 
 
 ## · Would adding more data always improve performance?
+
+​      no,the conclusion is not right.add data has a certain help but not always improve.
+
+​      first,add data make sure the quality of data ,if contained much mislead data 、 repeate data or   inrelevant data in train data can degrade model's performance.
+
+​      second,it is not about simply adding more data,but adding more diverse samples to improve the model's generalizability
+
+​	third,check whether the size of the dataset maches the model parameters,sometimes the problem is not the dataset itself,but that the model is too simple. 
+
+
+
+
+
+## **Q2.3 Model Monitoring**:A fraud detection model has been deployed for six months. Its prediction performance has gradually declined.How would you investigate the problem?(一个欺诈模型已经上线了6个月了，它的预测效果已经逐渐下降了，你将怎么处理这个问题)
+
+
+
+1、first we should check features.we should check features in the recent online data is wether same to  the model's train data,if it has large difference between them we should recollect data and train model again.
+
+2、we shoulod check the feature processing for online data is complete,for example.are there any missing value in data,or data calculated using a different logic?
+
+3、check whether add some new feature match new fraud target, maybe have some new fraud methon which have new feature we have not fed to model.
+
+4、check decline of performance is across all regions or only in certain areas or groups.if decline is limited to specific groups or regions,we can build new trainning data tailored to those particular areas or groups.
+
+
+
+## How would you decide when to retrain the model?
+
+​          i will decide whether to retrain the model based on changes in feature drift or evaluation metrics.\
+
+1、i will continue to monitoring the evaluation metrics such as precision、recall、auc，if these evaluation metrics drop significantly i will retrain model.
+
+2、extracted mislabeled sample,check whether had large differencen in feature between online data and trained ,if it has large difference,we should remake feature engineering 
+
+3、check whether  accumulated enough new sample,i will retrain the model every quarter or every six months or once enough new data accumulated,rather than retrain immediately if model has problem
+
+
+
+### How do you distinguish overfitting from underfitting? (如何区分过拟合和欠拟合)
+
+overfitting means model have excellent performance in train data but have bad performance in test-set or val-set,it means model is too complicated or model learns  not only the underlying patterns but also the noise,which leads to poor generalization
+
+the reaseon of leading to underfitting  are as follow:
+
+(1) model is too complicated
+
+(2) model trained too long
+
+(3) have too much features but not important to label y
+
+underfitting means model is too simple to learn knowledge in train-set,which leads to have poor performance in train-set and test-set.
+
+the reaseon of leading to underfitting  are as follow:
+
+(1) model is too simple
+
+(2) train data is too small 
+
+(3) model hasn't been trained long enough.
+
+
+
+### How does regularization help?
+
+yes,ragularization can helps model strike a balance between overfitting and generalization, allow it learn the training data well and improveing it's ablity ot generalize. 
+
+regularization can be divided into L1 and L2 regularization,their underlying logic is same,prevent parameters from growing too fast ,L1 adds absolute value in parameters and L2 is add sum of their square.l
+
