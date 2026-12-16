@@ -796,9 +796,59 @@ in general,tree-based models don't need to feature scaling,tree-based models spl
 
 3) it fit to small train data
 
-4) cross-validation more suitable for hyperparameters tuning.
+4) cross-validation more suitable for hyperparameters tuning.it'e evaluate metric is so steady when you hyperparameters tuning.
 
 
 
- 
+## How does K-Fold Cross-Validation work?
+
+k-fold cross-validation means divided data into k folds,each fold is used once as validation set,while remaining k-1 folds are used for training,this process is repeated k times,at last calculation the mean value of k times result to obtain the final evaluation score.
+
+
+
+## When would you use Stratified K-Fold?
+
+ stratified k-fold cross-validation is suitable for classfication problems,esepicially in imbalanced dataset,the general k-fold requirs every fold have same size of data,but stratified k-fold require every fold contained same class distribution as the full dataset.so it can make evaluation score is more reileable and stable.
+
+
+
+## What limitations does cross-validation have for time-dependent data?(时间相关的数据使用交叉验证有什么局限性吗)
+
+​       time-dependent data have a characteristics:we can't use future data predict past data,so general cross-validation is not suitable for time-depenedent data because the fold is divided randomly.the limitation is cross-validation result have opitimistic prediction due to using future data for training,so we will use time-series cross-validation if we need to train time-dependent data.
+
+
+
+## How would you decide whether to use a simple or complex machine learning model?(你是怎么决定是用简单的的机器学习模型还是复杂的机器学习模型的)
+
+i will decide which model to use based on the follow factor:
+
+1、size of dataset
+
+the larger the dataset,the more complex the model
+
+2、computing resoures in hardware ,generally on mobile devices or computing resources is limited ,i would consider simple model.otherwise,i would use complex,larger model if i have sufficient computing power
+
+3、whether need to explainability,if the business scenerio (include finance、medicine) requires explainabiliity we must use simple model such liner regression,logistic regression. 
+
+4、model has underfitting in training process.
+
+
+
+
+
+## What factors influence your model selection?
+
+同上。
+
+5、depending on the business scenario and type of task ,for regression problems,i may use models such logistic regression,linear regression,ridge regression.for classfication .i may consider svm、tree model、xgboost and so on.for clustering problem i would consider k-means or dbscan.
+
+
+
+## How do you balance interpretability and predictive performance?
+
+its a problem between bussiness decision and risk decision.first i will check the business scenerio whether requires interpretabiliy, i will choose explainabel model such logistic regression or linear regression firstly if interpretability is neccessary.
+
+second,i will use complex model to test the proformance in dataset,such as xgboost,if complex model have large improve in dataset,for example improved the auc by 10%,i will replace model.
+
+third,i will use some support method add explainability,such as  random forest,feature selection,while mainataining a certain level of interpretability,we improve the predictive performance.
 
