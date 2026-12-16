@@ -852,3 +852,29 @@ second,i will use complex model to test the proformance in dataset,such as xgboo
 
 third,i will use some support method add explainability,such as  random forest,feature selection,while mainataining a certain level of interpretability,we improve the predictive performance.
 
+
+
+
+
+## When might a simpler model outperform a complex model?（什么时候一个更简单的模型能比一个复杂的模型表现的更好）
+
+
+
+1、when the dataset is small
+
+complex model need big dataset to train, model may overfit when fed to small dataset and learn noise.
+
+2、when the relationship in the dataset is simple
+
+if the underlying pattern is mostly linear or straightforward,a simple model is earier to  find the pattern in it than a more complicated one.  
+
+3、need more explainability
+
+4、only have limited computing resources
+
+ 
+
+
+
+
+
