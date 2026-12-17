@@ -872,9 +872,64 @@ if the underlying pattern is mostly linear or straightforward,a simple model is 
 
 4、only have limited computing resources
 
- 
+
+
+## How do you determine whether a machine learning model will generalize well to unseen data?
+
+​	to evaluate whether a model generalizes well,we mainly look at whether it performs well on unseen data or test set that it encounted before,the evaluated metrics are as follow:
+
+1、genearal evaluated metrics in statistic:auc、precsion、recall 、f1、confussed matrix.
+
+2、i will use  均方误差（MSE）、均方根误差（RMSE）、平均绝对误差（MAE）to evaluate the regression model.
+
+3、can use k-fold cross-validation to evaluate how well a model performs
+
+
+
+## What validation techniques would you use?
+
+  1、k-fold cross-validation , if a model performed well in k-fold cross-validation that demonstarte model have excellent generalize and stability
+
+2、bench-mark,i will recollect a new test-data that model never encounter and use evalute metrcs to check it's performance, if it have same performance as train-set,i think model's generalizability is satisfactory
+
+3、 **Stratified K-Fold**：if it is a classification task with a imbalanaced classes, i will use stratified k-fold cross-validation.
+
+4、if the task is the time-dependent i will use time-series k-fold.
+
+5、use multiple evaluation metrics rather than looking only at accuracy.we should consider recall、f1、auc
+
+and so on.
+
+
+
+## How would you investigate a large gap between training and test performance?
+
+1、overfitting: if it has a large gap between training and test,maybe model  has overfitting,i will check training loss curve decreases smoothly. use L1 L2 regualar to prevent overfitting
+
+2、it is neccssary to check whether there is a large difference in the data distribution between train-set and test-set,if so ,we need to add more training data. (distribution shift)
+
+3、underfitting:if model had poor performance in train-set and test-set that is underfit,we should train model for enough time or replace a complex model
+
+
+
+## **How would you identify which features contribute most to a machine learning model's predictions?**
+
+1、use logistic regression 、linear regression、lasso regression,these model have explainability,if coeffience is postive represent the factor have postive influence to prediction ,the larger this value is the greater its contribution to the prediction
+
+2、use random forest,random forest has feature importance function,it can calculate which feature is important based on the votes of each trees.
+
+ 3、SHAP：shap can explain each feature's contribution to the prediction and also show the direction of its impact,indicting whether it pushes the prediction higher or lower
 
 
 
 
 
+## What is the difference between permutation importance and impurity-based importance?(置换重要性和不纯度重要性的区别)
+
+permutaion importance:shuffing the values of feature randomly in the validataion set and measuring how much model's performance drop.the larger the drop.the more important the feature is .it can use any model
+
+impurity-based importance:it is mainly used in tree-based model.it measures how much a feature reduces impurity or entropy,each time it is used to split a node and then aggregate these reduction
+
+
+
+in conclusion:permutaion importance is shurring feature and check how much drop in it so as to evaluate the importance of feature,and impurity-based importance use gini or impurity drop to measure the importance of feature.
